@@ -5,6 +5,20 @@ import { AuthRequest } from '../types';
 
 const router = Router();
 
+// Pedidos do próprio usuário logado
+router.get('/mine', auth, async (req: AuthRequest, res) => {
+  try {
+    const result = await pool.query(
+      'SELECT * FROM orders WHERE user_id = $1 ORDER BY created_at DESC',
+      [req.user!.id]
+    );
+    res.json(result.rows);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Todos os pedidos (admin)
 router.get('/', auth, adminOnly, async (_req, res) => {
   try {
     const result = await pool.query('SELECT * FROM orders ORDER BY created_at DESC');
